@@ -54,37 +54,49 @@ function tilt(e) {
   if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const el = e.currentTarget
   const r = el.getBoundingClientRect()
-  const x = (e.clientX - r.left) / r.width - 0.5
-  const y = (e.clientY - r.top) / r.height - 0.5
-  el.style.transform = `perspective(1000px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`
+  el.style.setProperty('--x', (e.clientX - r.left) / r.width - 0.5)
+  el.style.setProperty('--y', (e.clientY - r.top) / r.height - 0.5)
+}
+const rest = (e) => { e.currentTarget.style.setProperty('--x', 0); e.currentTarget.style.setProperty('--y', 0) }
+
+// Real screenshots in a laptop and phone; a type poster until screenshots are added
+function Devices({ p }) {
+  if (!p.shot) {
+    return <span className="laptop poster"><b>{p.tagline}</b><small>{p.name}</small></span>
+  }
+  return (
+    <>
+      <span className="laptop"><span className="dots"><i /><i /><i /></span><img src={`./work/${p.shot}-d.webp`} alt="" width="1440" height="900" loading="lazy" /></span>
+      <span className="phone"><img src={`./work/${p.shot}-m.webp`} alt="" width="390" height="844" loading="lazy" /></span>
+    </>
+  )
 }
 
 export default function Work() {
   const [open, setOpen] = useState(null)
   return (
-    <section className="s" id="portfolio">
-      <h2 className="rv">Selected <em>work.</em></h2>
-      <p>Press a project to try the real website without leaving this page.</p>
-      <div className="projects">
-        {projects.map((p) => (
-          <article className="project rv" key={p.url}>
-            <button
-              type="button" className="cover" style={{ '--a': p.colors[0], '--b': p.colors[1] }}
-              onClick={() => setOpen(p)} onPointerMove={tilt} onPointerLeave={(e) => { e.currentTarget.style.transform = '' }}
-              aria-label={`Preview ${p.name}`}
-            >
-              <span className="cover-win"><i /><i /><i /><b>{p.name}</b><small>{p.tagline}</small></span>
-              <span className="cover-cta">Try it live →</span>
-            </button>
-            <div>
+    <section className="work" id="portfolio">
+      <div className="w work-head">
+        <h2 className="rv">Selected <em>work.</em></h2>
+        <p>Open any project and try the real website without leaving this page.</p>
+      </div>
+      {projects.map((p, i) => (
+        <article className="case" key={p.url} style={{ '--bg2': p.bg, '--ink': p.ink, '--acc': p.accent, '--n': i }}>
+          <span className="giant" aria-hidden="true">{p.word}</span>
+          <div className="case-in w">
+            <div className="case-text">
               <p className="kind">{p.kind}</p>
               <h3>{p.name}</h3>
               <p>{p.text}</p>
               <ul aria-label={p.stackLabel}>{p.stack.map((t) => <li key={t}>{t}</li>)}</ul>
+              <button type="button" className="try" onClick={() => setOpen(p)}>Try it live →</button>
             </div>
-          </article>
-        ))}
-      </div>
+            <button type="button" className="stage" onClick={() => setOpen(p)} onPointerMove={tilt} onPointerLeave={rest} aria-label={`Preview ${p.name}`}>
+              <Devices p={p} />
+            </button>
+          </div>
+        </article>
+      ))}
       {open && <Viewer project={open} onClose={() => setOpen(null)} />}
     </section>
   )

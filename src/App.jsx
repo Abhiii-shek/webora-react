@@ -15,8 +15,8 @@ export default function App() {
       <div className="w"><Hero /></div>
       <Marquee />
       <BuildDemo />
+      <Work />
       <div className="w">
-        <Work />
         <Services />
         <Process />
         <ContactForm />
