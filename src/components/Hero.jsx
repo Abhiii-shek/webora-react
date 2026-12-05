@@ -3,6 +3,7 @@ export default function Hero() {
     <>
       <nav>
         <b>webora studios</b>
+        <a className="hide" href="#portfolio">Work</a>
         <a className="hide" href="#services">Services</a>
         <a className="hide" href="#process">Process</a>
         <a className="btn line mag" href="#start">Start a project</a>
